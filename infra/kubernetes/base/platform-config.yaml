@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: roundz-platform-config
+  namespace: roundz
+data:
+  NODE_ENV: production
+  HOST: 0.0.0.0
+  AWS_REGION: ap-south-1
+  KAFKA_BROKERS: roundz-msk-bootstrap:9098
+  REDIS_URL: redis://roundz-redis:6379
+  MQTT_URL: mqtts://mqtt.roundz.internal:8883

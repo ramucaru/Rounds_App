@@ -1,0 +1,72 @@
+global:
+  namespace: roundz
+  awsRegion: ap-south-1
+  imageTag: latest
+  config:
+    NODE_ENV: production
+    HOST: 0.0.0.0
+    KAFKA_BROKERS: roundz-msk-bootstrap:9098
+    REDIS_URL: redis://roundz-redis:6379
+    MQTT_URL: mqtts://mqtt.roundz.internal:8883
+
+services:
+  auth:
+    image: roundz/auth-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  user:
+    image: roundz/user-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  rider:
+    image: roundz/rider-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  trip:
+    image: roundz/trip-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  matching:
+    image: roundz/matching-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  tracking:
+    image: roundz/tracking-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  wallet:
+    image: roundz/wallet-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  payment:
+    image: roundz/payment-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  notification:
+    image: roundz/notification-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  analytics:
+    image: roundz/analytics-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  admin:
+    image: roundz/admin-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100
+  kyc:
+    image: roundz/kyc-service
+    port: 3000
+    minReplicas: 3
+    maxReplicas: 100

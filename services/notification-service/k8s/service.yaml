@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: roundz
+  labels: { app.kubernetes.io/name: notification-service, app.kubernetes.io/part-of: roundz }
+spec:
+  type: ClusterIP
+  selector: { app.kubernetes.io/name: notification-service }
+  ports: [{ name: http, port: 80, targetPort: http }]

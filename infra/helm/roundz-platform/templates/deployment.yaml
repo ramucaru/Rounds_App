@@ -1,0 +1,38 @@
+{{- range $name, $svc := .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-service
+  namespace: {{ $.Values.global.namespace }}
+spec:
+  replicas: {{ $svc.minReplicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: {{ $name }}-service
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}-service
+    spec:
+      serviceAccountName: roundz-{{ $name }}-service
+      containers:
+        - name: api
+          image: "{{ $svc.image }}:{{ $.Values.global.imageTag }}"
+          ports:
+            - name: http
+              containerPort: {{ $svc.port }}
+          envFrom:
+            - configMapRef: { name: roundz-platform-config }
+            - secretRef: { name: roundz-platform-secrets }
+          readinessProbe: { httpGet: { path: /health/ready, port: http } }
+          livenessProbe: { httpGet: { path: /health/live, port: http } }
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+---
+{{- end }}
