@@ -20,10 +20,17 @@ export async function buildServiceApp(options: ServiceAppOptions) {
   app.get('/health/ready', async () => ({ status: 'ready', service: options.serviceName }));
   app.get('/metrics', async (_request, reply) => { reply.header('Content-Type', registry.contentType); return registry.metrics(); });
   app.setErrorHandler((error, request, reply) => {
-    request.log.error({ error }, 'request failed');
-    if (error instanceof DomainError) { reply.status(error.statusCode).send({ code: error.code, message: error.message, details: error.details }); return; }
-    if ('validation' in error) { reply.status(400).send({ code: 'VALIDATION_FAILED', message: error.message }); return; }
-    reply.status(500).send({ code: 'INTERNAL_SERVER_ERROR', message: 'Unexpected service failure' });
+    const appError = error as Error & { validation?: unknown; statusCode?: number };
+    request.log.error({ error: appError }, 'request failed');
+    if (appError instanceof DomainError) {
+      reply.status(appError.statusCode).send({ code: appError.code, message: appError.message, details: appError.details });
+      return;
+    }
+    if (appError.validation) {
+      reply.status(400).send({ code: 'VALIDATION_FAILED', message: appError.message });
+      return;
+    }
+    reply.status(appError.statusCode ?? 500).send({ code: 'INTERNAL_SERVER_ERROR', message: 'Unexpected service failure' });
   });
   await app.register(options.routes, { prefix: `/v1/${options.routePrefix}` });
   return app;
