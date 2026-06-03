@@ -1,0 +1,14 @@
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE TYPE vehicle_type AS ENUM ('AUTO', 'TWO_WHEELER', 'TRUCK');
+CREATE TYPE trip_status AS ENUM ('REQUESTED', 'MATCHING', 'ASSIGNED', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'FAILED');
+CREATE TYPE wallet_entry_type AS ENUM ('CREDIT', 'DEBIT', 'HOLD', 'RELEASE');
+CREATE TABLE users (id UUID PRIMARY KEY DEFAULT uuid_generate_v4(), cognito_sub TEXT UNIQUE NOT NULL, phone_number TEXT UNIQUE NOT NULL, full_name TEXT, preferred_locale TEXT NOT NULL DEFAULT 'en-IN', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE riders (id UUID PRIMARY KEY DEFAULT uuid_generate_v4(), cognito_sub TEXT UNIQUE NOT NULL, phone_number TEXT UNIQUE NOT NULL, full_name TEXT NOT NULL, kyc_status TEXT NOT NULL DEFAULT 'PENDING', is_online BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE vehicles (id UUID PRIMARY KEY DEFAULT uuid_generate_v4(), rider_id UUID NOT NULL REFERENCES riders(id), vehicle_type vehicle_type NOT NULL, registration_number TEXT NOT NULL, document_s3_key TEXT, is_active BOOLEAN NOT NULL DEFAULT true);
+CREATE TABLE trips (id UUID PRIMARY KEY DEFAULT uuid_generate_v4(), user_id UUID NOT NULL REFERENCES users(id), rider_id UUID REFERENCES riders(id), vehicle_type vehicle_type NOT NULL, status trip_status NOT NULL DEFAULT 'REQUESTED', pickup_address JSONB NOT NULL, drop_address JSONB NOT NULL, pickup_contact JSONB NOT NULL, drop_contact JSONB NOT NULL, fare_estimate_paise BIGINT NOT NULL, start_otp_hash TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE wallets (id UUID PRIMARY KEY DEFAULT uuid_generate_v4(), owner_type TEXT NOT NULL CHECK (owner_type IN ('CUSTOMER', 'RIDER')), owner_id UUID NOT NULL, balance_paise BIGINT NOT NULL DEFAULT 0, currency CHAR(3) NOT NULL DEFAULT 'INR', UNIQUE(owner_type, owner_id));
+CREATE TABLE wallet_entries (id UUID PRIMARY KEY DEFAULT uuid_generate_v4(), wallet_id UUID NOT NULL REFERENCES wallets(id), entry_type wallet_entry_type NOT NULL, amount_paise BIGINT NOT NULL CHECK (amount_paise > 0), reference_type TEXT NOT NULL, reference_id TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE payments (id UUID PRIMARY KEY DEFAULT uuid_generate_v4(), user_id UUID NOT NULL REFERENCES users(id), provider TEXT NOT NULL DEFAULT 'RAZORPAY', provider_payment_id TEXT UNIQUE, amount_paise BIGINT NOT NULL, status TEXT NOT NULL, metadata JSONB NOT NULL DEFAULT '{}', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX idx_trips_status_vehicle ON trips(status, vehicle_type);
+CREATE INDEX idx_trips_user_created ON trips(user_id, created_at DESC);
+CREATE INDEX idx_wallet_entries_wallet_created ON wallet_entries(wallet_id, created_at DESC);

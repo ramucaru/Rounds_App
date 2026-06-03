@@ -1,0 +1,29 @@
+{
+  "name": "roundz-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Roundz enterprise ride booking and delivery platform monorepo.",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/admin-dashboard"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --check .",
+    "format:write": "prettier --write ."
+  },
+  "engines": {
+    "node": ">=20.11.0",
+    "npm": ">=10.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "eslint": "latest",
+    "prettier": "latest",
+    "typescript": "latest"
+  }
+}

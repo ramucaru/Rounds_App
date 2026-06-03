@@ -1,0 +1,37 @@
+name: Roundz CI/CD
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main]
+permissions: { contents: read, id-token: write }
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+  docker-build:
+    needs: validate
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { service: [auth, user, rider, trip, matching, tracking, wallet, payment, notification, analytics, admin, kyc] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ secrets.AWS_GITHUB_ACTIONS_ROLE_ARN }}", aws-region: ap-south-1 }
+      - uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push image
+        env: { IMAGE_TAG: "${{ github.sha }}", AWS_ACCOUNT_ID: "${{ secrets.AWS_ACCOUNT_ID }}", AWS_REGION: ap-south-1 }
+        run: |
+          docker build -f services/${{ matrix.service }}-service/Dockerfile -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/roundz/${{ matrix.service }}-service:$IMAGE_TAG .
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/roundz/${{ matrix.service }}-service:$IMAGE_TAG
+  argocd-handoff:
+    needs: docker-build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ArgoCD watches infra/helm/roundz-platform values for image tag promotion."

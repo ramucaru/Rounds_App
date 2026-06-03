@@ -1,0 +1,22 @@
+name: roundz_rider_app
+description: Roundz Rider Flutter microfrontend shell.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  go_router: any
+  riverpod: any
+  flutter_riverpod: any
+  dio: any
+  firebase_messaging: any
+  socket_io_client: any
+  mqtt_client: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: any
+flutter:
+  uses-material-design: true
